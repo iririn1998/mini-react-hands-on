@@ -12,11 +12,11 @@
 ```
 mount(vnode)
   ① type を見て DOM ノードを作る
-       "TEXT_ELEMENT" → document.createTextNode("")
-       それ以外        → document.createElement(type)    例: "div", "h1"
+       "TEXT_ELEMENT" なら document.createTextNode("")
+       それ以外なら document.createElement(type)(例: "div", "h1")
   ② props を DOM に設定する
-       onXxx  → addEventListener("xxx", 関数)            例: onClick → "click"
-       その他 → dom[key] = 値                            例: dom.className = "card"
+       onXxx なら addEventListener("xxx", 関数)(例: onClick → "click")
+       それ以外なら dom[key] = 値(例: dom.className = "card")
   ③ children をそれぞれ mount して appendChild(再帰)
 ```
 

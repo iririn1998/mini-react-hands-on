@@ -15,23 +15,19 @@
 ### 全体の流れ
 
 ```
-  render(h(App), root)                    setState(新しい値)
-          │                                     │
-          ▼                                     ▼
-  ┌──────────────────┐                  hook.state を更新
-  │ App() を実行     │ ◀──────────────── rerender()
-  │ → 仮想DOM が返る │
-  └────────┬─────────┘
-           ▼
-  ┌──────────────────────────────┐
-  │ reconcile(old, new)          │
-  │  追加 / 削除 / 置換 / 更新   │
-  │  コンポーネントなら関数を実行 │
-  │  (hooks は old から引き継ぐ) │
-  └────────┬─────────────────────┘
-           ▼
-     変わったところだけ
-     本物の DOM を更新
+render(h(App), root)          setState(newValue)
+        │                             │ hook.state を更新して rerender()
+        └──────────────┬──────────────┘
+                       ▼
+          App() を実行 → 新しい仮想DOM が返る
+                       │
+                       ▼
+          reconcile(old, new)
+            ・追加 / 削除 / 置換 / 更新
+            ・コンポーネントなら関数を実行(hooks は old から引き継ぐ)
+                       │
+                       ▼
+          変わったところだけ本物の DOM を更新
 ```
 
 完成コード全体: [`steps/step5-use-state/mini-react.js`](../steps/step5-use-state/mini-react.js)

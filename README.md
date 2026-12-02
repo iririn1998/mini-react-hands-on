@@ -3,6 +3,9 @@
 React のコア部分 — **仮想DOM・差分更新・関数コンポーネント・useState** — を、
 約 130 行(コメント除く)の JavaScript で自作するハンズオンです。
 
+- 📖 **資料サイト**: https://iririn1998.github.io/mini-react-hands-on/
+- ▶️ **完成デモ**: https://iririn1998.github.io/mini-react-hands-on/steps/step5-use-state/
+
 ![完成イメージ](./docs/images/final.png)
 
 ```js
@@ -25,6 +28,8 @@ render(h(Counter, { label: "A" }), document.getElementById("root"));
 - エディタ
 
 **Node.js も npm install も不要** です。`index.html` をダブルクリックで開けば動きます。
+
+> リポジトリにある `package.json` は資料サイトのビルド用です。ハンズオン参加者は使いません。
 
 ## はじめ方
 
@@ -70,6 +75,11 @@ render(h(Counter, { label: "A" }), document.getElementById("root"));
     ├── step3-reconciliation/
     ├── step4-function-components/
     └── step5-use-state/           … 完成版。jsx.html は JSX で書くおまけ
+
+(以下は資料サイトのビルド用。ハンズオンでは使いません)
+├── .vitepress/config.mts          … 資料サイトの設定
+├── .github/workflows/             … GitHub Pages への自動デプロイ
+└── package.json
 ```
 
 遅れてしまったときは、完成コードを `workspace/` にコピーすれば次の Step から合流できます。
@@ -86,3 +96,21 @@ cp steps/step3-reconciliation/*.js workspace/
 - ❌ `key`、`useEffect`、Fragment、バッチ処理、Fiber(中断可能なレンダリング)など
 
 できないことの一部は [発展課題](./docs/06-wrap-up.md#-発展課題) として用意しています。
+
+## 資料サイト(GitHub Pages)について
+
+`docs/` と `README.md` は [VitePress](https://vitepress.dev/) でサイトにして GitHub Pages で公開しています。
+`main` ブランチに push すると、GitHub Actions(`.github/workflows/deploy-pages.yml`)が自動でビルド・公開します。
+各 Step の完成コード(`steps/`)もサイトに含まれるので、ブラウザでそのまま動かせます。
+
+手元でサイトをプレビューする場合(Node.js 18 以上が必要):
+
+```bash
+npm install
+```
+
+```bash
+npm run docs:dev
+```
+
+初回だけ、リポジトリの **Settings → Pages → Build and deployment → Source** を **「GitHub Actions」** に設定してください。
