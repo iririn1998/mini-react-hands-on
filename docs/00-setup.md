@@ -80,6 +80,8 @@ workspace/
 cp steps/step2-render/*.js workspace/
 ```
 
+コマンドを使わずに、エクスプローラーや Finder で 2 つのファイルを `workspace/` にコピー(上書き)しても OK です。
+
 ---
 
 準備ができたら → [Step 1: createElement](./01-create-element.md)

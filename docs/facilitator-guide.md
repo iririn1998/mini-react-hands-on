@@ -39,6 +39,9 @@
 cp steps/step3-reconciliation/*.js workspace/
 ```
 
+コマンドに慣れていない参加者や、Windows のコマンドプロンプトの場合(`cp` が使えない)は、
+エクスプローラーや Finder で `mini-react.js` と `app.js` を `workspace/` にコピー(上書き)してもらえば OK です。
+
 `steps/` のフォルダは以下の通りです。
 
 | フォルダ | 内容 |

@@ -26,8 +26,8 @@ function githubSlugify(text: string): string {
  * Markdown は GitHub 上でも読めるようにリポジトリ内の相対パスで書いてあるので、
  * サイト用にリンク先を書き換える
  *   - README.md          → サイトのトップページ
- *   - steps/ の .html    → GitHub Pages 上で動くデモ
- *   - steps/ などその他  → GitHub のコード表示ページ
+ *   - steps/ の .html    → GitHub Pages 上で動くデモ(buildEnd でコピーしているのは steps/ だけ)
+ *   - steps/ や workspace/ のその他 → GitHub のコード表示ページ
  */
 function rewriteRepoLinks(md: any) {
   const render =
@@ -48,7 +48,7 @@ function rewriteRepoLinks(md: any) {
       if (resolved === "README.md") {
         token.attrSet("href", path.posix.relative(pageDir, "index.md") + anchor);
       } else if (/^(steps|workspace)(\/|$)/.test(resolved)) {
-        if (resolved.endsWith(".html")) {
+        if (resolved.startsWith("steps/") && resolved.endsWith(".html")) {
           token.attrSet("href", SITE_URL + resolved);
         } else {
           const kind = target.endsWith("/") || !path.posix.extname(resolved) ? "tree" : "blob";

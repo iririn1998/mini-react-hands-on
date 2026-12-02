@@ -33,7 +33,7 @@ render(h(Counter, { label: "A" }), document.getElementById("root"));
 
 ## はじめ方
 
-1. このリポジトリを clone する
+1. このリポジトリを clone する(Git を使わない場合は、GitHub の「Code」→「Download ZIP」でダウンロードして展開する)
 2. `workspace/index.html` をブラウザで開き、「準備OK!」と表示されることを確認する
 3. [Step 0: イントロと準備](./docs/00-setup.md) から順番に進める
 
@@ -87,6 +87,8 @@ render(h(Counter, { label: "A" }), document.getElementById("root"));
 ```bash
 cp steps/step3-reconciliation/*.js workspace/
 ```
+
+コマンドを使わずに、エクスプローラーや Finder で `mini-react.js` と `app.js` を `workspace/` にコピー(上書き)しても OK です。
 
 ## 完成形でできること / できないこと
 
