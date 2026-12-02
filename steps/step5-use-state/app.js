@@ -58,8 +58,13 @@ function TodoApp() {
           "li",
           null,
           h(
-            "span",
-            { className: todo.done ? "done" : "", onClick: () => toggleTodo(index) },
+            "label",
+            { className: todo.done ? "done" : "" },
+            h("input", {
+              type: "checkbox",
+              checked: todo.done,
+              onChange: () => toggleTodo(index),
+            }),
             todo.title
           ),
           h("button", { onClick: () => removeTodo(index) }, "削除")

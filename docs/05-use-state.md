@@ -191,8 +191,13 @@ function TodoApp() {
           "li",
           null,
           h(
-            "span",
-            { className: todo.done ? "done" : "", onClick: () => toggleTodo(index) },
+            "label",
+            { className: todo.done ? "done" : "" },
+            h("input", {
+              type: "checkbox",
+              checked: todo.done,
+              onChange: () => toggleTodo(index),
+            }),
             todo.title
           ),
           h("button", { onClick: () => removeTodo(index) }, "削除")
@@ -223,7 +228,8 @@ render(h(App), document.getElementById("root"));
 
 - [ ] カウンター A と B が **それぞれ独立して** 増減する(state がコンポーネントごとに保存されている)
 - [ ] Todo を入力して Enter で追加できる。入力中にフォーカスが外れない
-- [ ] Todo のテキストをクリックすると打ち消し線がつく / 「削除」で消える
+- [ ] Todo のチェックボックス(またはテキスト)をクリックすると打ち消し線がつく / 「削除」で消える
+- [ ] キーボードだけでも操作できる(Tab でチェックボックスに移動して Space で切り替え)
 - [ ] 「残り n 件」が自動で更新される
 
 ### 🧪 やってみよう: Hooks のルールを破ると?(時間があれば)
@@ -276,7 +282,7 @@ function Counter({ label }) {
 ```
 
 `/** @jsx h */` は「JSX を `h(...)` に変換して」と Babel に伝える指示です。
-**JSX は `createElement` の呼び出しに変換されるだけ** — Step 1 の話がここでつながります。
+**JSX は `h`(= `createElement`)の呼び出しに変換されるだけ** — Step 1 の話がここでつながります。
 
 ## 🔍 本家 React では
 

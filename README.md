@@ -94,6 +94,7 @@ cp steps/step3-reconciliation/*.js workspace/
 
 - ✅ JSX 相当の `createElement`、DOM の差分更新、関数コンポーネント、`useState`
 - ❌ `key`、`useEffect`、Fragment、バッチ処理、Fiber(中断可能なレンダリング)など
+- ❌ 複数の描画先(`render` は前回の仮想DOM を 1 つだけ覚えているので、描画先のコンテナは 1 つだけ)
 
 できないことの一部は [発展課題](./docs/06-wrap-up.md#-発展課題) として用意しています。
 

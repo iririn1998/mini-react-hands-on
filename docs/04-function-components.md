@@ -49,30 +49,24 @@ h(Greeting, { name: "React" });
 
 **① `mount` の先頭に、関数コンポーネントの分岐を追加**
 
+`function mount(vnode) {` の行の **直後**(`const dom =` より前)に、次の `if` ブロックを貼り付けます。
+
 ```js
-  function mount(vnode) {
-    // ★追加: 関数コンポーネントなら、関数を実行した結果をマウントする
+    // 関数コンポーネントなら、関数を実行した結果をマウントする
     if (typeof vnode.type === "function") {
       const rendered = renderComponent(vnode);
       vnode.rendered = rendered;
       vnode.dom = mount(rendered);
       return vnode.dom;
     }
-
-    const dom =
-    // ...(以下は今まで通り)
 ```
 
 **② `reconcile` の【置換】と【更新】の間に、コンポーネントの分岐を追加**
 
-```js
-    // 【置換】type が違う → 丸ごと作り直す
-    if (oldVNode.type !== newVNode.type) {
-      parentDom.replaceChild(mount(newVNode), oldVNode.dom);
-      return;
-    }
+`reconcile` の中の【置換】の `if` ブロックの **後**(`// 【更新】` のコメントより前)に、次の `if` ブロックを貼り付けます。
 
-    // ★追加【コンポーネント】関数を実行して、その結果同士を比べる
+```js
+    // 【コンポーネント】関数を実行して、その結果同士を比べる
     if (typeof newVNode.type === "function") {
       const rendered = renderComponent(newVNode);
       reconcile(parentDom, oldVNode.rendered, rendered);
@@ -80,10 +74,10 @@ h(Greeting, { name: "React" });
       newVNode.dom = rendered.dom;
       return;
     }
-
-    // 【更新】type が同じ → DOM は使い回し、props と子だけ更新
-    // ...(以下は今まで通り)
 ```
+
+> 💡 貼り付けたあとの `mount` と `reconcile` の全体は、完成コード
+> [`steps/step4-function-components/mini-react.js`](../steps/step4-function-components/mini-react.js) で確認できます。
 
 **③ 「Step 4」のコメントの下に `renderComponent` を追加**
 

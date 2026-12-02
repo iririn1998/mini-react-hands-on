@@ -64,7 +64,7 @@ function Star() {
         h(
           "li",
           null,
-          h("span", { /* ... */ }, todo.title),
+          h("label", /* …チェックボックスとタイトル… */),
           h(Star), // ★追加
           h("button", { onClick: () => removeTodo(index) }, "削除")
         )
@@ -79,6 +79,7 @@ function Star() {
 ```
 
 位置 0 どうしを比べて「同じ `Star` だから state を引き継ごう」と判断したためです。
+チェックボックスや文字は props から毎回作られるので正しく表示されますが、`Star` の state だけが「位置」に残ってしまいます。
 本家 React では `todos.map(todo => <li key={todo.id}>...)` と `key` を付けることで、
 「位置」ではなく「**どのデータに対応する要素か**」で比較できるので、この問題が起きません。
 

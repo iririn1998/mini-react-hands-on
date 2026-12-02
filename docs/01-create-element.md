@@ -8,7 +8,8 @@
 
 ### JSX の正体
 
-React で書く JSX は、ビルド時に **`createElement` 関数の呼び出し** に変換されます。
+JSX はそのままではブラウザで動きません。ビルド時に Babel などが、**要素を作る関数の呼び出し** に変換します。
+この教材では、変換先の関数を `h` にする方式を使います。
 
 ```jsx
 // あなたが書く JSX
@@ -19,18 +20,23 @@ React で書く JSX は、ビルド時に **`createElement` 関数の呼び出�
 ```
 
 ```js
-// ビルド後(Babel などが変換)
-React.createElement(
+// ビルド後(変換先を h にした場合)
+h(
   "div",
   { id: "app" },
-  React.createElement("h1", null, "Hello"),
+  h("h1", null, "Hello"),
   "テキスト"
 );
 ```
 
 つまり `createElement(type, props, ...children)` さえ作れば、JSX の受け皿ができます。
+`h` は `createElement` の短い別名で、Vue や Preact でもよく使われる慣習です。
 このハンズオンではビルドツールを使わないので、JSX の代わりに直接 `h(...)` と書きます
-(`h` は `createElement` の短い別名で、Vue や Preact でもよく使われる慣習です)。
+(Step 5 のおまけで、`/** @jsx h */` を使って本当に JSX から `h(...)` に変換してみます)。
+
+> 💡 本家 React の変換先は、方式によって違います。以前の方式(クラシック)では `React.createElement(...)` でした。
+> React 19 で必須になった新しい方式では、`react/jsx-runtime` の `jsx(...)` / `jsxs(...)` が自動で読み込まれ、
+> children も props の中に入れて渡します。どちらも「JSX は関数呼び出しに変換されるだけ」という点は同じです。
 
 ### 仮想DOM の形
 

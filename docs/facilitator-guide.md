@@ -51,13 +51,16 @@ cp steps/step3-reconciliation/*.js workspace/
 
 ## よくあるつまずき
 
+エラーメッセージは Chrome での表記です(ブラウザによって文言は異なります)。
+
 | 症状 | 原因 | 対処 |
 | --- | --- | --- |
-| `MiniReact.createElement is not a function` / `render is not a function` | 最後の `return { ... }` に追加し忘れ | `return { createElement, render, useState }` を確認 |
-| `Identifier 'render' has already been declared` | Step 3 で Step 2 の `render` を消し忘れ | 古い `render` を削除 |
+| `h is not a function` / `render is not a function` / `useState is not a function` | 最後の `return { ... }` に追加し忘れ | `return { createElement, render, useState }` を確認 |
+| 毎秒カードが増えていく(Step 3) | `mini-react.js` が Step 2 の `render` のまま動いている(`app.js` だけ保存した / 古い `render` が新しい `render` より後ろに残っている) | `mini-react.js` を保存し、Step 2 の `render` を削除 |
 | 変更が反映されない | 保存し忘れ / キャッシュ | 保存してリロード(`Cmd + Shift + R` / `Ctrl + Shift + R`)|
-| `Cannot read properties of undefined (reading 'dom')` | Step 3 で `mount` に `vnode.dom = dom` を書き忘れ、またはコンポーネントが何も `return` していない | `mount` の最後とコンポーネントの `return` を確認 |
-| クリックしても反応しない | `onclick`(小文字)と書いている / `onClick: alert("...")` のように関数を渡していない | `onClick: () => ...` と関数を渡す |
+| 2 回目の描画で `Cannot set properties of undefined (setting 'nodeValue')` などのエラー(Step 3) | `mount` の最後に `vnode.dom = dom` を書き忘れ(DOM を使い回そうとしても `undefined`) | Step 3 の ① を確認 |
+| `Cannot read properties of undefined (reading 'type')`(Step 4 以降) | コンポーネントが何も `return` していない | コンポーネントの `return` を確認 |
+| ページを開いた直後(毎秒 `render` する Step 2・3 では毎秒)アラートが出て、クリックしても反応しない | `onClick: alert("...")` のように、関数ではなく **呼び出した結果** を渡している | `onClick: () => alert("...")` と関数を渡す |
 | クラスが当たらない | `class` と書いている | `className` を使う |
 | `useState はコンポーネントの中で呼び出してください` | `renderComponent` の `currentComponent = vnode` を書き忘れ | Step 5 の ② を確認 |
 | カウンターを押しても数字が変わらない | `reconcile` で `newVNode.hooks = oldVNode.hooks` を書き忘れ(毎回 state が初期化される) | Step 5 の ③ を確認 |
@@ -69,3 +72,5 @@ cp steps/step3-reconciliation/*.js workspace/
 - 「Virtual DOM って本当に速いの?」→ DOM を直接ピンポイントで書き換えるより速いわけではない。
   「宣言的に UI を書いても、更新は必要最小限で済む」のが価値、という話につなげる
 - 「リストに `key` を付けないと警告が出るのはなぜ?」→ まとめの ☆ の体験で答え合わせ
+- 「Step 3 で変わるのは時刻だけなのに、ボタンのリスナーも毎秒付け替わっているのはなぜ?」→ `view()` が毎回新しい関数を作るから。
+  本家はイベント委譲なので付け替えは起きないが、「毎回新しい関数 = 変わった扱い」は本家も同じで、`useCallback` / `React.memo` の話につなげる
