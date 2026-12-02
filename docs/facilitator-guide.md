@@ -58,7 +58,7 @@ cp steps/step3-reconciliation/*.js workspace/
 
 | 症状 | 原因 | 対処 |
 | --- | --- | --- |
-| `h is not a function` / `render is not a function` / `useState is not a function` | 最後の `return { ... }` に追加し忘れ | `return { createElement, render, useState }` を確認 |
+| `h is not a function` / `render is not a function` / `useState is not a function` | 最後の `return { ... }` に追加し忘れ | Step ごとに `return` の中身を確認: Step 1 は `{ createElement }`、Step 2〜4 は `{ createElement, render }`、Step 5 は `{ createElement, render, useState }`(まだ書いていない関数を入れると `... is not defined` になる) |
 | 毎秒カードが増えていく(Step 3) | `mini-react.js` が Step 2 の `render` のまま動いている(`app.js` だけ保存した / 古い `render` が新しい `render` より後ろに残っている) | `mini-react.js` を保存し、Step 2 の `render` を削除 |
 | 変更が反映されない | 保存し忘れ / キャッシュ | 保存してリロード(`Cmd + Shift + R` / `Ctrl + Shift + R`)|
 | 2 回目の描画で `Cannot set properties of undefined (setting 'nodeValue')` などのエラー(Step 3) | `mount` の最後に `vnode.dom = dom` を書き忘れ(DOM を使い回そうとしても `undefined`) | Step 3 の ① を確認 |
