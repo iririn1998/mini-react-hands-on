@@ -1,0 +1,8 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  // 既存コードに合わせて、関数の引数などには末尾カンマを付けない
+  "trailingComma": "es5",
+  // Markdown のコードブロックや HTML の <style> / <script> の中身は整形しない
+  // (docs/ のコードブロックは workspace/mini-react.js の IIFE 内に貼り付けやすいようにインデントしてある)
+  "embeddedLanguageFormatting": "off"
+}

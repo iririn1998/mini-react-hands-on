@@ -66,7 +66,8 @@ function rewriteRepoLinks(md: any) {
 export default defineConfig({
   lang: "ja",
   title: "Mini React ハンズオン",
-  description: "45 分で React のコア(仮想DOM・差分更新・関数コンポーネント・useState)を自作するハンズオン",
+  description:
+    "45 分で React のコア(仮想DOM・差分更新・関数コンポーネント・useState)を自作するハンズオン",
   base: BASE,
 
   // README.md をサイトのトップページにする
@@ -79,11 +80,9 @@ export default defineConfig({
 
   // 各 Step の完成コード(デモ)もサイトに含めて、ブラウザで動かせるようにする
   buildEnd(siteConfig) {
-    cpSync(
-      path.join(siteConfig.root, "steps"),
-      path.join(siteConfig.outDir, "steps"),
-      { recursive: true }
-    );
+    cpSync(path.join(siteConfig.root, "steps"), path.join(siteConfig.outDir, "steps"), {
+      recursive: true,
+    });
   },
 
   // Markdown 末尾の「次へ →」リンクがあるので、VitePress の前後ページリンクは出さない

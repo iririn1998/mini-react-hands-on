@@ -29,7 +29,7 @@ render(h(Counter, { label: "A" }), document.getElementById("root"));
 
 **Node.js も pnpm install も不要** です。`index.html` をダブルクリックで開けば動きます。
 
-> リポジトリにある `package.json` は資料サイトのビルド用です。ハンズオン参加者は使いません。
+> リポジトリにある `package.json` は資料サイトのビルドとコード整形用です。ハンズオン参加者は使いません。
 
 ## はじめ方
 
@@ -39,15 +39,15 @@ render(h(Counter, { label: "A" }), document.getElementById("root"));
 
 ## タイムテーブル(45 分)
 
-| 時間 | 内容 | 学ぶこと |
-| --- | --- | --- |
-| 0:00–0:05 | [Step 0: イントロと準備](./docs/00-setup.md) | 全体像 |
-| 0:05–0:12 | [Step 1: createElement](./docs/01-create-element.md) | JSX の正体、仮想DOM |
-| 0:12–0:20 | [Step 2: render](./docs/02-render.md) | 仮想DOM → 本物の DOM |
-| 0:20–0:30 | [Step 3: reconcile(差分更新)](./docs/03-reconciliation.md) | 変わったところだけ更新する仕組み |
-| 0:30–0:36 | [Step 4: 関数コンポーネント](./docs/04-function-components.md) | UI の部品化 |
-| 0:36–0:43 | [Step 5: useState](./docs/05-use-state.md) | state と再レンダリング、Hooks のルール |
-| 0:43–0:45 | [まとめ + 発展課題](./docs/06-wrap-up.md) | 本家 React との違い、`key` の必要性 |
+| 時間      | 内容                                                           | 学ぶこと                               |
+| --------- | -------------------------------------------------------------- | -------------------------------------- |
+| 0:00–0:05 | [Step 0: イントロと準備](./docs/00-setup.md)                   | 全体像                                 |
+| 0:05–0:12 | [Step 1: createElement](./docs/01-create-element.md)           | JSX の正体、仮想DOM                    |
+| 0:12–0:20 | [Step 2: render](./docs/02-render.md)                          | 仮想DOM → 本物の DOM                   |
+| 0:20–0:30 | [Step 3: reconcile(差分更新)](./docs/03-reconciliation.md)     | 変わったところだけ更新する仕組み       |
+| 0:30–0:36 | [Step 4: 関数コンポーネント](./docs/04-function-components.md) | UI の部品化                            |
+| 0:36–0:43 | [Step 5: useState](./docs/05-use-state.md)                     | state と再レンダリング、Hooks のルール |
+| 0:43–0:45 | [まとめ + 発展課題](./docs/06-wrap-up.md)                      | 本家 React との違い、`key` の必要性    |
 
 講師の方は [講師向けガイド](./docs/facilitator-guide.md) もご覧ください。
 
@@ -76,9 +76,10 @@ render(h(Counter, { label: "A" }), document.getElementById("root"));
     ├── step4-function-components/
     └── step5-use-state/           … 完成版。jsx.html は JSX で書くおまけ
 
-(以下は資料サイトのビルド用。ハンズオンでは使いません)
+(以下は資料サイトのビルドとコード整形用。ハンズオンでは使いません)
 ├── .vitepress/config.mts          … 資料サイトの設定
-├── .github/workflows/             … GitHub Pages への自動デプロイ
+├── .github/workflows/             … GitHub Pages への自動デプロイと整形チェック
+├── .oxfmtrc.json                  … コード整形(oxfmt)の設定
 └── package.json
 ```
 
@@ -106,7 +107,7 @@ cp steps/step3-reconciliation/*.js workspace/
 `main` ブランチに push すると、GitHub Actions(`.github/workflows/deploy-pages.yml`)が自動でビルド・公開します。
 各 Step の完成コード(`steps/`)もサイトに含まれるので、ブラウザでそのまま動かせます。
 
-手元でサイトをプレビューする場合は、Node.js 18 以上と [pnpm](https://pnpm.io/ja/installation) が必要です(使う pnpm のバージョンは `package.json` の `packageManager` で指定しています):
+手元でサイトをプレビューする場合は、Node.js 22.12 以上と [pnpm](https://pnpm.io/ja/installation) が必要です(使う pnpm のバージョンは `package.json` の `packageManager` で指定しています):
 
 ```bash
 pnpm install
@@ -117,6 +118,19 @@ pnpm docs:dev
 ```
 
 初回だけ、リポジトリの **Settings → Pages → Build and deployment → Source** を **「GitHub Actions」** に設定してください。
+
+## コードの整形(資料を編集する人向け)
+
+コードと Markdown の整形には [oxfmt](https://oxc.rs/docs/guide/usage/formatter) を使っています(設定は `.oxfmtrc.json`)。
+`pnpm install` したあと、次のコマンドでリポジトリ全体を整形できます:
+
+```bash
+pnpm fmt
+```
+
+整形済みかどうかの確認だけなら `pnpm fmt:check` です。`main` への push と Pull Request では、GitHub Actions(`.github/workflows/format.yml`)でもチェックしています。
+
+> `docs/` のコードブロックは整形しない設定にしています。`steps/` のコードを変えたときは、対応する `docs/` のコードブロックも手で合わせてください。
 
 ## ライセンス
 
