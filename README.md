@@ -106,7 +106,11 @@ cp steps/step3-reconciliation/*.js workspace/
 `main` ブランチに push すると、GitHub Actions(`.github/workflows/deploy-pages.yml`)が自動でビルド・公開します。
 各 Step の完成コード(`steps/`)もサイトに含まれるので、ブラウザでそのまま動かせます。
 
-手元でサイトをプレビューする場合は、Node.js 18 以上と [pnpm](https://pnpm.io/ja/installation) が必要です(使う pnpm のバージョンは `package.json` の `packageManager` で指定しています):
+手元でサイトをプレビューする場合は、[mise](https://mise.jdx.dev/getting-started.html) で Node.js と pnpm を入れます(バージョンは `mise.toml` で指定しています):
+
+```bash
+mise install
+```
 
 ```bash
 pnpm install
