@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mini React ハンズオン — おまけ: JSX で書く</title>
+    <style>
+      body {
+        font-family: system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif;
+        background: #f5f7fb;
+        color: #1f2937;
+        margin: 0;
+        padding: 32px 16px;
+      }
+      #root { max-width: 640px; margin: 0 auto; }
+      .card { background: #fff; border-radius: 12px; padding: 24px; box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08); }
+      h1 { color: #0ea5e9; margin-top: 0; }
+      button { padding: 6px 12px; margin: 4px; font-size: 0.95rem; border: none; border-radius: 6px; background: #0ea5e9; color: #fff; cursor: pointer; }
+      .counter span { display: inline-block; min-width: 80px; font-weight: bold; }
+    </style>
+  </head>
+  <body>
+    <!--
+      おまけ: 自作の Mini React を JSX で使ってみる
+      Babel(ブラウザ版)が JSX を h(...) の呼び出しに変換してくれます。
+      ※ CDN から Babel を読み込むため、インターネット接続が必要です。
+    -->
+    <div id="root"></div>
+
+    <script src="./mini-react.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@babel/standalone@7.24.7/babel.min.js"></script>
+
+    <script type="text/babel" data-presets="react">
+      /** @jsx h */
+      // ↑ この「プラグマ」コメントで「JSX を h(...) に変換して」と Babel に伝える
+      const { createElement: h, render, useState } = MiniReact;
+
+      function Counter({ label }) {
+        const [count, setCount] = useState(0);
+        return (
+          <div className="counter">
+            <span>{label}: {count}</span>
+            <button onClick={() => setCount(count + 1)}>+1</button>
+            <button onClick={() => setCount((c) => c - 1)}>-1</button>
+          </div>
+        );
+      }
+
+      function App() {
+        return (
+          <div className="card">
+            <h1>Mini React + JSX</h1>
+            <p>見た目は React そのもの。でも中身は自分で作った約 130 行(コメント除く)のコードです。</p>
+            <Counter label="A" />
+            <Counter label="B" />
+          </div>
+        );
+      }
+
+      render(<App />, document.getElementById("root"));
+    </script>
+  </body>
+</html>
