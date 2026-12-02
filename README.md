@@ -27,7 +27,7 @@ render(h(Counter, { label: "A" }), document.getElementById("root"));
 - ブラウザ(Chrome / Edge / Firefox / Safari)
 - エディタ
 
-**Node.js も npm install も不要** です。`index.html` をダブルクリックで開けば動きます。
+**Node.js も pnpm install も不要** です。`index.html` をダブルクリックで開けば動きます。
 
 > リポジトリにある `package.json` は資料サイトのビルド用です。ハンズオン参加者は使いません。
 
@@ -106,14 +106,14 @@ cp steps/step3-reconciliation/*.js workspace/
 `main` ブランチに push すると、GitHub Actions(`.github/workflows/deploy-pages.yml`)が自動でビルド・公開します。
 各 Step の完成コード(`steps/`)もサイトに含まれるので、ブラウザでそのまま動かせます。
 
-手元でサイトをプレビューする場合(Node.js 18 以上が必要):
+手元でサイトをプレビューする場合は、Node.js 18 以上と [pnpm](https://pnpm.io/ja/installation) が必要です(使う pnpm のバージョンは `package.json` の `packageManager` で指定しています):
 
 ```bash
-npm install
+pnpm install
 ```
 
 ```bash
-npm run docs:dev
+pnpm docs:dev
 ```
 
 初回だけ、リポジトリの **Settings → Pages → Build and deployment → Source** を **「GitHub Actions」** に設定してください。

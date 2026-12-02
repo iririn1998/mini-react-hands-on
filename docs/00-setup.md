@@ -55,7 +55,7 @@ app.js(あなたのアプリ)
 ## 準備
 
 必要なのは **ブラウザ(Chrome / Edge / Firefox / Safari)とエディタだけ** です。
-Node.js も npm install も不要です。
+Node.js も pnpm install も不要です。
 
 1. このリポジトリを clone(または ZIP でダウンロード)する
 2. `workspace/index.html` をブラウザで開く(ダブルクリックで OK)
