@@ -15,32 +15,35 @@
 
 ### 比べ方は 4 パターンだけ
 
-```
-         前回(old)            今回(new)          やること
-【追加】  なし                 <p>               → 新しく作って appendChild
-【削除】  <p>                  なし              → removeChild
-【置換】  <p>                  <span>            → type が違うので作り直して replaceChild
-【更新】  <p class="a">        <p class="b">     → DOM は使い回し! props だけ更新して、子どもを再帰的に比べる
-```
+「前回(old)→ 今回(new)」の組み合わせで、やることが決まります。
+
+- **【追加】** なし → `<p>`
+  - 新しく作って `appendChild`
+- **【削除】** `<p>` → なし
+  - `removeChild`
+- **【置換】** `<p>` → `<span>`
+  - type が違うので、作り直して `replaceChild`
+- **【更新】** `<p class="a">` → `<p class="b">`
+  - **DOM は使い回し!** props だけ更新して、子どもを再帰的に比べる
 
 一番大事なのは **【更新】で DOM を使い回す** こと。input の DOM ノードがそのまま残るので、入力中の文字もフォーカスも消えません。
 
 ### Step 2 の時計の例だと…
 
-```
-old: div.card ─┬ h1 "Mini React"
-               ├ p ─┬ "現在時刻: "
-               │    └ strong ─ "12:00:00"   ←┐
-               ├ input                       │ 比べると…
-               └ button "クリック"            │
-new: div.card ─┬ h1 "Mini React"             │
-               ├ p ─┬ "現在時刻: "            │
-               │    └ strong ─ "12:00:01"   ←┘ nodeValue だけ違う!
-               ├ input
-               └ button "クリック"
+1 秒前(old)と今回(new)の仮想DOM を同じ位置どうしで比べると、違うのは 1 か所だけです。
 
-→ 実際の DOM 操作は「テキストノードの nodeValue を書き換える」1 回だけ
 ```
+div.card
+├ h1 "Mini React"
+├ p
+│ ├ "現在時刻: "
+│ └ strong
+│   └ "12:00:00" → "12:00:01"   ← ここだけ違う!
+├ input
+└ button "クリック"
+```
+
+→ 実際の DOM 操作は「テキストノードの `nodeValue` を書き換える」**1 回だけ** で済みます。
 
 ### props の更新(updateProps)
 
