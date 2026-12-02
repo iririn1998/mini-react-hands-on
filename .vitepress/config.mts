@@ -28,6 +28,7 @@ function githubSlugify(text: string): string {
  *   - README.md          → サイトのトップページ
  *   - steps/ の .html    → GitHub Pages 上で動くデモ(buildEnd でコピーしているのは steps/ だけ)
  *   - steps/ や workspace/ のその他 → GitHub のコード表示ページ
+ *   - LICENSE            → GitHub のファイル表示ページ
  */
 function rewriteRepoLinks(md: any) {
   const render =
@@ -47,6 +48,8 @@ function rewriteRepoLinks(md: any) {
 
       if (resolved === "README.md") {
         token.attrSet("href", path.posix.relative(pageDir, "index.md") + anchor);
+      } else if (resolved === "LICENSE") {
+        token.attrSet("href", `${REPO_URL}/blob/${BRANCH}/LICENSE`);
       } else if (/^(steps|workspace)(\/|$)/.test(resolved)) {
         if (resolved.startsWith("steps/") && resolved.endsWith(".html")) {
           token.attrSet("href", SITE_URL + resolved);

@@ -117,3 +117,7 @@ npm run docs:dev
 ```
 
 初回だけ、リポジトリの **Settings → Pages → Build and deployment → Source** を **「GitHub Actions」** に設定してください。
+
+## ライセンス
+
+[MIT License](./LICENSE) です。勉強会や社内研修などで、自由に使ったり改変したりしてください。

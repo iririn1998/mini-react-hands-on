@@ -2,6 +2,7 @@
   "name": "mini-react-hands-on",
   "private": true,
   "description": "45 分で作る Mini React ハンズオン(このファイルは資料サイトのビルド用です。ハンズオン参加者は npm install 不要)",
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "docs:dev": "vitepress dev",
