@@ -4,13 +4,13 @@
 
 約 130 行(コメント除く)で、React のコアとなる仕組みを一通り実装しました。
 
-| Step | 作った関数 | React の概念 |
-| --- | --- | --- |
-| 1 | `createElement` | JSX の変換先 / 仮想DOM(React Element) |
-| 2 | `mount` / `render` | 仮想DOM → DOM への変換 |
-| 3 | `reconcile` / `updateProps` | Reconciliation(差分検出)/ DOM の使い回し |
-| 4 | `renderComponent` | 関数コンポーネント |
-| 5 | `useState` / `rerender` | Hooks / state 変更による再レンダリング |
+| Step | 作った関数                  | React の概念                             |
+| ---- | --------------------------- | ---------------------------------------- |
+| 1    | `createElement`             | JSX の変換先 / 仮想DOM(React Element)    |
+| 2    | `mount` / `render`          | 仮想DOM → DOM への変換                   |
+| 3    | `reconcile` / `updateProps` | Reconciliation(差分検出)/ DOM の使い回し |
+| 4    | `renderComponent`           | 関数コンポーネント                       |
+| 5    | `useState` / `rerender`     | Hooks / state 変更による再レンダリング   |
 
 ### 全体の流れ
 
@@ -34,17 +34,17 @@ render(h(App), root)          setState(newValue)
 
 ## 🔍 本家 React との主な違い
 
-| | Mini React | 本家 React |
-| --- | --- | --- |
-| リストの比較 | 位置(インデックス)で比較 | `key` で対応関係を判断 |
-| 条件付きの子(`show && h(...)`) | `false` / `null` を詰めてから比較するので、後ろの要素の位置がずれる(コンポーネントの state がリセットされることも) | 空きとして位置を残すので、後ろの要素はずれない |
-| 再レンダリングの範囲 | 毎回アプリ全体 | state が変わったコンポーネント以下だけ |
-| 複数の setState | 1 回ごとに即再レンダリング | まとめて 1 回(自動バッチ処理) |
-| レンダリングの中断 | できない(再帰で一気に処理) | Fiber アーキテクチャで中断・再開・優先度付けが可能 |
-| DOM 更新のタイミング | 差分を見つけたらすぐ | render フェーズで全部計算 → commit フェーズで一気に反映 |
-| イベント | 各 DOM に `addEventListener` | ルートでまとめて受け取る(イベント委譲)+ 合成イベント |
-| 副作用 | なし | `useEffect` / `useLayoutEffect` |
-| その他 | — | Fragment、`null` を返す、Context、Suspense、Server Components … |
+|                                | Mini React                                                                                                         | 本家 React                                                      |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------- |
+| リストの比較                   | 位置(インデックス)で比較                                                                                           | `key` で対応関係を判断                                          |
+| 条件付きの子(`show && h(...)`) | `false` / `null` を詰めてから比較するので、後ろの要素の位置がずれる(コンポーネントの state がリセットされることも) | 空きとして位置を残すので、後ろの要素はずれない                  |
+| 再レンダリングの範囲           | 毎回アプリ全体                                                                                                     | state が変わったコンポーネント以下だけ                          |
+| 複数の setState                | 1 回ごとに即再レンダリング                                                                                         | まとめて 1 回(自動バッチ処理)                                   |
+| レンダリングの中断             | できない(再帰で一気に処理)                                                                                         | Fiber アーキテクチャで中断・再開・優先度付けが可能              |
+| DOM 更新のタイミング           | 差分を見つけたらすぐ                                                                                               | render フェーズで全部計算 → commit フェーズで一気に反映         |
+| イベント                       | 各 DOM に `addEventListener`                                                                                       | ルートでまとめて受け取る(イベント委譲)+ 合成イベント            |
+| 副作用                         | なし                                                                                                               | `useEffect` / `useLayoutEffect`                                 |
+| その他                         | —                                                                                                                  | Fragment、`null` を返す、Context、Suspense、Server Components … |
 
 ## 🔑 なぜ `key` が必要なのか(体験してみよう)
 
@@ -132,7 +132,7 @@ function Star() {
 
 ### 4. `useEffect`(難易度 ★★☆)
 
-`` useEffect(() => { document.title = `${count} 回`; }, [count]); `` を動くようにしてみましょう。
+``useEffect(() => { document.title = `${count} 回`; }, [count]);`` を動くようにしてみましょう。
 
 > ヒント: `useState` と同じく `hooks[index]` に `{ deps, effect, cleanup }` を保存する。
 > deps が前回と変わったときだけ、**レンダリングが終わった後**(`render` の最後)に effect を実行する。

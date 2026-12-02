@@ -15,9 +15,7 @@ const MiniReact = (() => {
         children: children
           .flat() // map() で作った配列を平らにする
           .filter((child) => child != null && typeof child !== "boolean") // null / undefined / true / false は描画しない
-          .map((child) =>
-            typeof child === "object" ? child : createTextElement(child)
-          ),
+          .map((child) => (typeof child === "object" ? child : createTextElement(child))),
       },
     };
   }

@@ -78,9 +78,7 @@ h(
         children: children
           .flat() // map() で作った配列を平らにする
           .filter((child) => child != null && typeof child !== "boolean") // null / undefined / true / false は描画しない
-          .map((child) =>
-            typeof child === "object" ? child : createTextElement(child)
-          ),
+          .map((child) => (typeof child === "object" ? child : createTextElement(child))),
       },
     };
   }
@@ -100,11 +98,11 @@ h(
 <details>
 <summary>📝 children の 3 つの処理について</summary>
 
-| 処理 | 目的 | 例 |
-| --- | --- | --- |
-| `.flat()` | 配列の子を展開する | `todos.map(...)` は配列を返すので、そのままだと入れ子になる |
-| `.filter(...)` | 描画しない値を捨てる | `isOpen && h("p", ...)` と書くと `false` が来ることがある |
-| `.map(...)` | 文字列・数値を `TEXT_ELEMENT` に包む | `"Hello"` や `count`(数値)|
+| 処理           | 目的                                 | 例                                                          |
+| -------------- | ------------------------------------ | ----------------------------------------------------------- |
+| `.flat()`      | 配列の子を展開する                   | `todos.map(...)` は配列を返すので、そのままだと入れ子になる |
+| `.filter(...)` | 描画しない値を捨てる                 | `isOpen && h("p", ...)` と書くと `false` が来ることがある   |
+| `.map(...)`    | 文字列・数値を `TEXT_ELEMENT` に包む | `"Hello"` や `count`(数値)                                  |
 
 </details>
 
