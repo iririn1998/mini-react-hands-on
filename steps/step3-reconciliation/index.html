@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mini React ハンズオン — Step 3: 差分更新</title>
+    <style>
+      body {
+        font-family: system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif;
+        background: #f5f7fb;
+        color: #1f2937;
+        margin: 0;
+        padding: 32px 16px;
+      }
+      #root { max-width: 640px; margin: 0 auto; }
+      .card { background: #fff; border-radius: 12px; padding: 24px; box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08); }
+      h1 { color: #0ea5e9; margin-top: 0; }
+      h2 { font-size: 1.1rem; margin-top: 24px; border-bottom: 1px solid #e5e7eb; padding-bottom: 4px; }
+      input { padding: 8px; font-size: 1rem; border: 1px solid #cbd5e1; border-radius: 6px; width: 260px; max-width: 100%; }
+      button { padding: 6px 12px; margin: 4px; font-size: 0.95rem; border: none; border-radius: 6px; background: #0ea5e9; color: #fff; cursor: pointer; }
+      button:hover { background: #0284c7; }
+      .counter span { display: inline-block; min-width: 80px; font-weight: bold; }
+      ul { padding-left: 20px; }
+      li { margin: 4px 0; }
+      li span { cursor: pointer; }
+      .done { text-decoration: line-through; color: #9ca3af; }
+      pre { background: #0f172a; color: #e2e8f0; padding: 16px; border-radius: 8px; overflow-x: auto; font-size: 0.85rem; }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+
+    <!-- 自作の Mini React → それを使うアプリ の順に読み込む -->
+    <script src="./mini-react.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>
