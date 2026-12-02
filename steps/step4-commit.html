@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Step 4/7 | 30分でミニReactを作ろう</title>
+<style>
+  body { font-family: system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif;
+         margin: 0; color: #1f2328; line-height: 1.6; }
+  .bar { display: flex; align-items: center; gap: 1rem; padding: .6rem 1.25rem;
+         background: #20232a; color: #fff; font-size: 14px; }
+  .bar .title { font-weight: 600; flex: 1; }
+  .bar a { color: #61dafb; text-decoration: none; }
+  .hint { margin: 1rem 1.25rem 0; padding: .6rem .9rem; background: #f0f7ff;
+          border-left: 4px solid #61dafb; font-size: 14px; }
+  #root { padding: 1rem 1.25rem; }
+  pre { background: #f6f8fa; padding: 1rem; border-radius: 8px; font-size: 13px; overflow: auto; }
+  button, input { font: inherit; }
+  button { padding: .25rem .9rem; margin-right: .4rem; cursor: pointer; }
+  input { padding: .25rem .5rem; margin-right: .4rem; }
+</style>
+<!-- JSX をブラウザ内で変換するための Babel（オフラインでも動くよう同梱） -->
+<script src="../vendor/babel.min.js"></script>
+</head>
+<body>
+<div class="bar"><span class="title">Step 4/7 · render と commit を分ける</span><span><a href="../steps/step3-fiber.html">← 前へ</a> · <a href="../steps/step5-reconcile.html">次へ →</a></span></div>
+<p class="hint">Fiber の木が全部できてから、まとめて DOM に反映します。途中の状態はもう見えません。</p>
+<div id="root"></div>
+
+<!-- ① ミニReact 本体（ふつうの JavaScript） -->
+<script>
+  const MiniReact = { createElement, render };
+
+  // ---- Step 1: createElement ----
+  function createElement(type, props, ...children) {
+    return {
+      type,
+      props: {
+        ...props,
+        children: children.map((child) =>
+          typeof child === "object" ? child : createTextElement(child)
+        ),
+      },
+    };
+  }
+
+  function createTextElement(text) {
+    return {
+      type: "TEXT_ELEMENT",
+      props: { nodeValue: text, children: [] },
+    };
+  }
+
+  function createDom(fiber) {
+    const dom =
+      fiber.type === "TEXT_ELEMENT"
+        ? document.createTextNode("")
+        : document.createElement(fiber.type);
+
+    Object.keys(fiber.props)
+      .filter((key) => key !== "children")
+      .forEach((key) => (dom[key] = fiber.props[key]));
+
+    return dom;
+  }
+
+  // ---- Step 3: Fiber と作業ループ ----
+  let nextUnitOfWork = null;
+  let wipRoot = null; // ★ 作業中（work in progress）の木の根
+
+  function render(element, container) {
+    wipRoot = { dom: container, props: { children: [element] } };
+    nextUnitOfWork = wipRoot;
+  }
+
+  window.requestIdleCallback ??= (cb) =>
+    setTimeout(() => {
+      const end = performance.now() + 5;
+      cb({ timeRemaining: () => end - performance.now() });
+    });
+
+  function workLoop(deadline) {
+    let shouldYield = false;
+    while (nextUnitOfWork && !shouldYield) {
+      nextUnitOfWork = performUnitOfWork(nextUnitOfWork);
+      shouldYield = deadline.timeRemaining() < 1;
+    }
+    // ★ 仕事が全部終わったら、まとめて DOM に反映する
+    if (!nextUnitOfWork && wipRoot) commitRoot();
+    requestIdleCallback(workLoop);
+  }
+  requestIdleCallback(workLoop);
+
+  function performUnitOfWork(fiber) {
+    if (!fiber.dom) fiber.dom = createDom(fiber);
+    // ★ ここで appendChild するのをやめる（途中の状態が画面に見えてしまうため）
+
+    let prevSibling = null;
+    fiber.props.children.forEach((element, i) => {
+      const newFiber = {
+        type: element.type,
+        props: element.props,
+        parent: fiber,
+        dom: null,
+      };
+      if (i === 0) fiber.child = newFiber;
+      else prevSibling.sibling = newFiber;
+      prevSibling = newFiber;
+    });
+
+    if (fiber.child) return fiber.child;
+    let next = fiber;
+    while (next) {
+      if (next.sibling) return next.sibling;
+      next = next.parent;
+    }
+    return null;
+  }
+
+  // ---- Step 4: commit フェーズ ----
+  // render フェーズ（Fiber の木を作る）は中断できる。
+  // commit フェーズ（DOM に反映）は一気にやる。
+  function commitRoot() {
+    commitWork(wipRoot.child);
+    wipRoot = null;
+  }
+
+  function commitWork(fiber) {
+    if (!fiber) return;
+    fiber.parent.dom.appendChild(fiber.dom);
+    commitWork(fiber.child);
+    commitWork(fiber.sibling);
+  }
+</script>
+
+<!-- ② アプリ側（JSX）。下の2行のコメントで「JSX → MiniReact.createElement」に変換させる -->
+<script type="text/babel" data-presets="react">
+/** @jsxRuntime classic */
+/** @jsx MiniReact.createElement */
+
+const element = (
+  <div id="app">
+    <h1 title="hello">Hello MiniReact</h1>
+    <p>1 + 1 = {1 + 1}</p>
+    <a href="https://react.dev">react.dev</a>
+  </div>
+);
+
+MiniReact.render(element, document.getElementById("root"));
+</script>
+</body>
+</html>

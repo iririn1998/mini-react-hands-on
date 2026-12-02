@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Step 3 おまけ | 30分でミニReactを作ろう</title>
+<style>
+  body { font-family: system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif;
+         margin: 0; color: #1f2328; line-height: 1.6; }
+  .bar { display: flex; align-items: center; gap: 1rem; padding: .6rem 1.25rem;
+         background: #20232a; color: #fff; font-size: 14px; }
+  .bar .title { font-weight: 600; flex: 1; }
+  .bar a { color: #61dafb; text-decoration: none; }
+  .hint { margin: 1rem 1.25rem 0; padding: .6rem .9rem; background: #f0f7ff;
+          border-left: 4px solid #61dafb; font-size: 14px; }
+  #root { padding: 1rem 1.25rem; }
+  pre { background: #f6f8fa; padding: 1rem; border-radius: 8px; font-size: 13px; overflow: auto; }
+  button, input { font: inherit; }
+  button { padding: .25rem .9rem; margin-right: .4rem; cursor: pointer; }
+  input { padding: .25rem .5rem; margin-right: .4rem; }
+
+  .split { display: flex; gap: 2rem; }
+  #root * { animation: flash 1s ease-out; }
+  @keyframes flash { from { background: #fff3b0; } to { background: transparent; } }
+  #log { font-family: ui-monospace, Menlo, monospace; font-size: 13px; color: #57606a; }
+</style>
+<!-- JSX をブラウザ内で変換するための Babel（オフラインでも動くよう同梱） -->
+<script src="../vendor/babel.min.js"></script>
+</head>
+<body>
+<div class="bar"><span class="title">Step 3 おまけ · スローモーション</span><span><a href="../steps/step3-fiber.html">← Step 3</a> · <a href="../steps/step4-commit.html">Step 4 →</a></span></div>
+<p class="hint">1回に1つの Fiber だけ処理します。たどる順番（子 → 兄弟 → 親の兄弟）と、途中の状態が見えてしまう問題に注目。</p>
+<div class="split" style="padding:0 1.25rem"><div id="root" style="flex:1"></div><div><strong>処理した Fiber の順番</strong><ol id="log"></ol></div></div>
+
+<!-- ① ミニReact 本体（ふつうの JavaScript） -->
+<script>
+  // ★ スローモーション版：Step 3 と同じコードだが、
+  //   1回に Fiber を1つだけ処理して 400ms 待つ。DOM が少しずつ組み上がる様子と、
+  //   Fiber をたどる順番（子 → 兄弟 → 親の兄弟）が目で見える。
+  const MiniReact = { createElement, render };
+
+  function createElement(type, props, ...children) {
+    return {
+      type,
+      props: {
+        ...props,
+        children: children.map((child) =>
+          typeof child === "object" ? child : createTextElement(child)
+        ),
+      },
+    };
+  }
+
+  function createTextElement(text) {
+    return {
+      type: "TEXT_ELEMENT",
+      props: { nodeValue: text, children: [] },
+    };
+  }
+
+  function createDom(fiber) {
+    const dom =
+      fiber.type === "TEXT_ELEMENT"
+        ? document.createTextNode("")
+        : document.createElement(fiber.type);
+
+    Object.keys(fiber.props)
+      .filter((key) => key !== "children")
+      .forEach((key) => (dom[key] = fiber.props[key]));
+
+    return dom;
+  }
+
+  let nextUnitOfWork = null;
+
+  function render(element, container) {
+    nextUnitOfWork = { dom: container, props: { children: [element] } };
+  }
+
+  // ★ requestIdleCallback の代わりに「400ms 後に、残り時間 0 で呼ぶ」
+  //   → while が1周だけ回る = 1回に1 Fiber
+  const slowNext = () => setTimeout(() => workLoop({ timeRemaining: () => 0 }), 400);
+
+  function workLoop(deadline) {
+    let shouldYield = false;
+    while (nextUnitOfWork && !shouldYield) {
+      nextUnitOfWork = performUnitOfWork(nextUnitOfWork);
+      shouldYield = deadline.timeRemaining() < 1;
+    }
+    slowNext();
+  }
+  slowNext();
+
+  function performUnitOfWork(fiber) {
+    logFiber(fiber); // ★ どの Fiber を処理しているか画面に出す
+
+    if (!fiber.dom) fiber.dom = createDom(fiber);
+    if (fiber.parent) fiber.parent.dom.appendChild(fiber.dom);
+
+    let prevSibling = null;
+    fiber.props.children.forEach((element, i) => {
+      const newFiber = {
+        type: element.type,
+        props: element.props,
+        parent: fiber,
+        dom: null,
+      };
+      if (i === 0) fiber.child = newFiber;
+      else prevSibling.sibling = newFiber;
+      prevSibling = newFiber;
+    });
+
+    if (fiber.child) return fiber.child;
+    let next = fiber;
+    while (next) {
+      if (next.sibling) return next.sibling;
+      next = next.parent;
+    }
+    return null;
+  }
+
+  // ★ 表示用（ミニReact本体とは関係ない）
+  function logFiber(fiber) {
+    const log = document.getElementById("log");
+    if (!log) return;
+    const li = document.createElement("li");
+    li.textContent = !fiber.type
+      ? "(root)"
+      : fiber.type === "TEXT_ELEMENT"
+      ? `"${fiber.props.nodeValue}"`
+      : `<${fiber.type}>`;
+    log.appendChild(li);
+  }
+</script>
+
+<!-- ② アプリ側（JSX）。下の2行のコメントで「JSX → MiniReact.createElement」に変換させる -->
+<script type="text/babel" data-presets="react">
+/** @jsxRuntime classic */
+/** @jsx MiniReact.createElement */
+
+const element = (
+  <div id="app">
+    <h1>Fiber で少しずつ組み立て中…</h1>
+    <ul>
+      <li>apple</li>
+      <li>banana</li>
+      <li>cherry</li>
+    </ul>
+    <p>1回に1つの Fiber だけ処理しています</p>
+  </div>
+);
+
+MiniReact.render(element, document.getElementById("root"));
+</script>
+</body>
+</html>

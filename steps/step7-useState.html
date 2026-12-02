@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Step 7/7 | 30分でミニReactを作ろう</title>
+<style>
+  body { font-family: system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif;
+         margin: 0; color: #1f2328; line-height: 1.6; }
+  .bar { display: flex; align-items: center; gap: 1rem; padding: .6rem 1.25rem;
+         background: #20232a; color: #fff; font-size: 14px; }
+  .bar .title { font-weight: 600; flex: 1; }
+  .bar a { color: #61dafb; text-decoration: none; }
+  .hint { margin: 1rem 1.25rem 0; padding: .6rem .9rem; background: #f0f7ff;
+          border-left: 4px solid #61dafb; font-size: 14px; }
+  #root { padding: 1rem 1.25rem; }
+  pre { background: #f6f8fa; padding: 1rem; border-radius: 8px; font-size: 13px; overflow: auto; }
+  button, input { font: inherit; }
+  button { padding: .25rem .9rem; margin-right: .4rem; cursor: pointer; }
+  input { padding: .25rem .5rem; margin-right: .4rem; }
+</style>
+<!-- JSX をブラウザ内で変換するための Babel（オフラインでも動くよう同梱） -->
+<script src="../vendor/babel.min.js"></script>
+</head>
+<body>
+<div class="bar"><span class="title">Step 7/7 · useState</span><span><a href="../steps/step6-function-component.html">← 前へ</a> · <a href="../final/index.html">完成版 →</a></span></div>
+<p class="hint">ボタンを押してみてください。自作の useState で再レンダーされます。</p>
+<div id="root"></div>
+
+<!-- ① ミニReact 本体（ふつうの JavaScript） -->
+<script>
+  const MiniReact = { createElement, render, useState };
+
+  // ---- Step 1: createElement ----
+  function createElement(type, props, ...children) {
+    return {
+      type,
+      props: {
+        ...props,
+        children: children.map((child) =>
+          typeof child === "object" ? child : createTextElement(child)
+        ),
+      },
+    };
+  }
+
+  function createTextElement(text) {
+    return {
+      type: "TEXT_ELEMENT",
+      props: { nodeValue: text, children: [] },
+    };
+  }
+
+  function createDom(fiber) {
+    const dom =
+      fiber.type === "TEXT_ELEMENT"
+        ? document.createTextNode("")
+        : document.createElement(fiber.type);
+
+    updateDom(dom, {}, fiber.props); // props のセットは updateDom に任せる
+    return dom;
+  }
+
+  // 前回の props と今回の props を比べて、変わったところだけ DOM に反映
+  function updateDom(dom, prevProps, nextProps) {
+    // 消えた・変わった props を片付ける
+    for (const key in prevProps) {
+      if (key === "children") continue;
+      if (key.startsWith("on")) {
+        if (prevProps[key] !== nextProps[key]) {
+          dom.removeEventListener(key.slice(2).toLowerCase(), prevProps[key]);
+        }
+      } else if (!(key in nextProps)) {
+        dom[key] = "";
+      }
+    }
+    // 新しい・変わった props をセットする
+    for (const key in nextProps) {
+      if (key === "children" || prevProps[key] === nextProps[key]) continue;
+      if (key.startsWith("on")) {
+        dom.addEventListener(key.slice(2).toLowerCase(), nextProps[key]); // onClick → "click"
+      } else {
+        dom[key] = nextProps[key];
+      }
+    }
+  }
+
+  // ---- Step 3: Fiber と作業ループ ----
+  let nextUnitOfWork = null;
+  let wipRoot = null;
+  let currentRoot = null; // 前回コミットした木（比較の相手）
+  let deletions = []; // 削除する Fiber のリスト
+
+  function render(element, container) {
+    wipRoot = {
+      dom: container,
+      props: { children: [element] },
+      alternate: currentRoot, // 前回の木へのリンク
+    };
+    deletions = [];
+    nextUnitOfWork = wipRoot;
+  }
+
+  window.requestIdleCallback ??= (cb) =>
+    setTimeout(() => {
+      const end = performance.now() + 5;
+      cb({ timeRemaining: () => end - performance.now() });
+    });
+
+  function workLoop(deadline) {
+    let shouldYield = false;
+    while (nextUnitOfWork && !shouldYield) {
+      nextUnitOfWork = performUnitOfWork(nextUnitOfWork);
+      shouldYield = deadline.timeRemaining() < 1;
+    }
+    if (!nextUnitOfWork && wipRoot) commitRoot();
+    requestIdleCallback(workLoop);
+  }
+  requestIdleCallback(workLoop);
+
+  function performUnitOfWork(fiber) {
+    // type が関数なら関数コンポーネント、文字列ならふつうのタグ
+    if (typeof fiber.type === "function") {
+      updateFunctionComponent(fiber);
+    } else {
+      updateHostComponent(fiber);
+    }
+
+    if (fiber.child) return fiber.child;
+    let next = fiber;
+    while (next) {
+      if (next.sibling) return next.sibling;
+      next = next.parent;
+    }
+    return null;
+  }
+
+  // ---- Step 6: 関数コンポーネント ----
+  let wipFiber = null; // ★ いま処理中の関数コンポーネントの Fiber
+  let hookIndex = 0; // ★ その中で何番目のフックか
+
+  // 関数を呼ぶと子要素が返ってくる。関数コンポーネント自身は DOM を持たない
+  function updateFunctionComponent(fiber) {
+    wipFiber = fiber;
+    hookIndex = 0;
+    wipFiber.hooks = []; // ★ フックは Fiber に配列で持たせる
+    const children = [fiber.type(fiber.props)];
+    reconcileChildren(fiber, children);
+  }
+
+  // ---- Step 7: useState ----
+  function useState(initial) {
+    // 前回のレンダーで「同じ順番」にあったフックを取り出す
+    const oldHook = wipFiber.alternate?.hooks?.[hookIndex];
+    const hook = { state: oldHook ? oldHook.state : initial, queue: [] };
+
+    // 前回から溜まっている更新を、順番に適用する
+    const actions = oldHook ? oldHook.queue : [];
+    actions.forEach((action) => {
+      hook.state = typeof action === "function" ? action(hook.state) : action;
+    });
+
+    const setState = (action) => {
+      hook.queue.push(action);
+      // ルートからもう一度レンダーをやり直す（render と同じ形）
+      wipRoot = {
+        dom: currentRoot.dom,
+        props: currentRoot.props,
+        alternate: currentRoot,
+      };
+      nextUnitOfWork = wipRoot;
+      deletions = [];
+    };
+
+    wipFiber.hooks.push(hook);
+    hookIndex++;
+    return [hook.state, setState];
+  }
+
+  // ふつうのタグ（div, h1 …）は今までどおり DOM を作る
+  function updateHostComponent(fiber) {
+    if (!fiber.dom) fiber.dom = createDom(fiber);
+    reconcileChildren(fiber, fiber.props.children);
+  }
+
+  // ---- Step 5: 差分を取る（reconcile） ----
+  // 前回の子 Fiber（oldFiber）と今回の子要素（element）を、先頭から順に並べて比べる
+  function reconcileChildren(wipFiber, elements) {
+    let oldFiber = wipFiber.alternate?.child;
+    let prevSibling = null;
+
+    for (let i = 0; i < elements.length || oldFiber; i++) {
+      const element = elements[i];
+      const sameType = oldFiber && element && element.type === oldFiber.type;
+      let newFiber = null;
+
+      if (sameType) {
+        // 同じ型 → DOM は使い回して、props だけ更新
+        newFiber = {
+          type: oldFiber.type,
+          props: element.props,
+          dom: oldFiber.dom,
+          parent: wipFiber,
+          alternate: oldFiber,
+          effectTag: "UPDATE",
+        };
+      }
+      if (element && !sameType) {
+        // 新しい要素 → DOM を新しく作って追加
+        newFiber = {
+          type: element.type,
+          props: element.props,
+          dom: null,
+          parent: wipFiber,
+          alternate: null,
+          effectTag: "PLACEMENT",
+        };
+      }
+      if (oldFiber && !sameType) {
+        // 古い要素がもう要らない → 削除
+        oldFiber.effectTag = "DELETION";
+        deletions.push(oldFiber);
+      }
+
+      if (oldFiber) oldFiber = oldFiber.sibling;
+      if (newFiber) {
+        if (prevSibling) prevSibling.sibling = newFiber;
+        else wipFiber.child = newFiber;
+        prevSibling = newFiber;
+      }
+    }
+  }
+
+  // ---- Step 4: commit フェーズ ----
+  function commitRoot() {
+    deletions.forEach(commitWork); // 削除を先に反映
+    commitWork(wipRoot.child);
+    currentRoot = wipRoot; // 今回の木を「前回の木」として覚えておく
+    wipRoot = null;
+  }
+
+  function commitWork(fiber) {
+    if (!fiber) return;
+    // 関数コンポーネントは DOM を持たないので、DOM を持つ親までさかのぼる
+    let parentFiber = fiber.parent;
+    while (!parentFiber.dom) parentFiber = parentFiber.parent;
+    const parentDom = parentFiber.dom;
+
+    if (fiber.effectTag === "PLACEMENT" && fiber.dom) {
+      parentDom.appendChild(fiber.dom);
+    } else if (fiber.effectTag === "UPDATE" && fiber.dom) {
+      updateDom(fiber.dom, fiber.alternate.props, fiber.props);
+    } else if (fiber.effectTag === "DELETION") {
+      commitDeletion(fiber, parentDom);
+      return; // 消した Fiber の子や兄弟はたどらない
+    }
+
+    commitWork(fiber.child);
+    commitWork(fiber.sibling);
+  }
+
+  // DOM を持つ子孫まで降りていって消す
+  function commitDeletion(fiber, parentDom) {
+    if (fiber.dom) parentDom.removeChild(fiber.dom);
+    else commitDeletion(fiber.child, parentDom);
+  }
+</script>
+
+<!-- ② アプリ側（JSX）。下の2行のコメントで「JSX → MiniReact.createElement」に変換させる -->
+<script type="text/babel" data-presets="react">
+/** @jsxRuntime classic */
+/** @jsx MiniReact.createElement */
+
+function Counter() {
+  const [count, setCount] = MiniReact.useState(0);
+  return (
+    <div>
+      <h1>Count: {count}</h1>
+      <button onClick={() => setCount((c) => c + 1)}>+1</button>
+    </div>
+  );
+}
+
+MiniReact.render(<Counter />, document.getElementById("root"));
+</script>
+</body>
+</html>

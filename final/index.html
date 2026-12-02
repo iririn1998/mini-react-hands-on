@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>完成版 | 30分でミニReactを作ろう</title>
+<style>
+  body { font-family: system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif;
+         margin: 0; color: #1f2328; line-height: 1.6; }
+  .bar { display: flex; align-items: center; gap: 1rem; padding: .6rem 1.25rem;
+         background: #20232a; color: #fff; font-size: 14px; }
+  .bar .title { font-weight: 600; flex: 1; }
+  .bar a { color: #61dafb; text-decoration: none; }
+  .hint { margin: 1rem 1.25rem 0; padding: .6rem .9rem; background: #f0f7ff;
+          border-left: 4px solid #61dafb; font-size: 14px; }
+  #root { padding: 1rem 1.25rem; }
+  pre { background: #f6f8fa; padding: 1rem; border-radius: 8px; font-size: 13px; overflow: auto; }
+  button, input { font: inherit; }
+  button { padding: .25rem .9rem; margin-right: .4rem; cursor: pointer; }
+  input { padding: .25rem .5rem; margin-right: .4rem; }
+
+  main { max-width: 560px; }
+  .card { border: 1px solid #d0d7de; border-radius: 12px; padding: 1rem 1.25rem; margin: 1rem 0; }
+  .card h2 { margin: 0 0 .5rem; font-size: 1.1rem; }
+  .big { font-size: 2.5rem; font-weight: 700; margin: .25rem 0; }
+  .note { color: #57606a; font-size: 14px; }
+  li button { padding: 0 .5rem; margin-left: .25rem; }
+</style>
+<!-- JSX をブラウザ内で変換するための Babel（オフラインでも動くよう同梱） -->
+<script src="../vendor/babel.min.js"></script>
+</head>
+<body>
+<div class="bar"><span class="title">完成版 · MiniReact で Counter と Todo</span><span><a href="../steps/step7-useState.html">← Step 7</a> · <a href="../start.html">最初から</a></span></div>
+<p class="hint">Counter と Todo は、どちらも自作の MiniReact だけで動いています。コンソールで MiniReact.currentRoot と打つと Fiber の木が見られます。</p>
+<div id="root"></div>
+
+<!-- ① ミニReact 本体（完成版） -->
+<script src="mini-react.js"></script>
+
+<!-- ② アプリ側（JSX）。下の2行のコメントで「JSX → MiniReact.createElement」に変換させる -->
+<script type="text/babel" data-presets="react">
+/** @jsxRuntime classic */
+/** @jsx MiniReact.createElement */
+
+const { useState } = MiniReact;
+
+function Counter() {
+  const [count, setCount] = useState(0);
+  return (
+    <section className="card">
+      <h2>Counter</h2>
+      <p className="big">{count}</p>
+      <button onClick={() => setCount((c) => c - 1)}>-1</button>
+      <button onClick={() => setCount((c) => c + 1)}>+1</button>
+      {count >= 10 && <p className="note">10 を超えました！</p>}
+    </section>
+  );
+}
+
+function Todo() {
+  const [items, setItems] = useState(["createElement を作る", "Fiber を理解する"]);
+  const [text, setText] = useState("");
+
+  const add = () => {
+    if (!text) return;
+    setItems((xs) => [...xs, text]);
+    setText("");
+  };
+
+  return (
+    <section className="card">
+      <h2>Todo</h2>
+      <input
+        value={text}
+        placeholder="やること"
+        onInput={(e) => setText(e.target.value)}
+        onKeyDown={(e) => e.key === "Enter" && add()}
+      />
+      <button onClick={add}>追加</button>
+      <ul>
+        {items.map((item, i) => (
+          <li>
+            {item}{" "}
+            <button onClick={() => setItems((xs) => xs.filter((_, j) => j !== i))}>×</button>
+          </li>
+        ))}
+      </ul>
+      <p className="note">{items.length} 件</p>
+    </section>
+  );
+}
+
+function App() {
+  return (
+    <main>
+      <h1>MiniReact で動いています</h1>
+      <Counter />
+      <Todo />
+    </main>
+  );
+}
+
+MiniReact.render(<App />, document.getElementById("root"));
+</script>
+</body>
+</html>
